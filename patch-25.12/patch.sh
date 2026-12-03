@@ -112,6 +112,32 @@ if [ -f "$ELFUTILS_MAKEFILE" ] && \
     fi
 fi
 
+# 上游 Host/Configure 在 configure 之后执行 maintainer-clean，elfutils 0.192
+# 的 maintainer-clean 会删除刚生成的 Makefile，导致后续 make 直接报
+# "No targets specified and no makefile found"。清理后重新 configure 一次。
+ELFUTILS_RECONF_FIX="$SCRIPT_DIR/patches/openwrt/008-tools-elfutils-reconfigure-after-maintainer-clean.patch"
+count_elfutils_configure_calls() {
+    [ -f "$ELFUTILS_MAKEFILE" ] || { echo 0; return; }
+    awk '
+        /^define Host\/Configure$/ { inblock=1; next }
+        inblock && /^endef$/ { inblock=0 }
+        inblock && /\$\(call Host\/Configure\/Default\)/ { n++ }
+        END { print n+0 }
+    ' "$ELFUTILS_MAKEFILE"
+}
+ELFUTILS_CONFIGURE_CALLS="$(count_elfutils_configure_calls)"
+if [ -f "$ELFUTILS_MAKEFILE" ] && \
+   grep -Fqx 'PKG_VERSION:=0.192' "$ELFUTILS_MAKEFILE" && \
+   [ "$ELFUTILS_CONFIGURE_CALLS" -eq 1 ]; then
+    patch --batch --forward -p1 -d "$PROJECT_ROOT" < "$ELFUTILS_RECONF_FIX"
+fi
+if [ -f "$ELFUTILS_MAKEFILE" ] && \
+   grep -Fqx 'PKG_VERSION:=0.192' "$ELFUTILS_MAKEFILE" && \
+   [ "$(count_elfutils_configure_calls)" -ne 2 ]; then
+    echo "错误：elfutils maintainer-clean 重配置补丁未生效。" >&2
+    exit 1
+fi
+
 GOLANG_PACKAGE_MK="$PROJECT_ROOT/feeds/packages/lang/golang/golang-package.mk"
 GOLANG_BUILD_FIX="$SCRIPT_DIR/patches/openwrt/004-golang-disable-vcs-stamping.patch"
 if [ ! -f "$GOLANG_PACKAGE_MK" ]; then
