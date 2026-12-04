@@ -141,6 +141,9 @@ jobs:
       run: |
         cd $OPENWRT_PATH
         echo -e "$(nproc) thread compile"
+        # ccache 默认落在 $HOME，可能位于空间很小的根分区；固定到构建盘。
+        mkdir -p $OPENWRT_PATH/.ccache
+        echo "CCACHE_DIR=$OPENWRT_PATH/.ccache" >> $GITHUB_ENV
         set -o pipefail
         make -j"$(nproc)" 2>&1 | tee /tmp/build.log || make -j1 V=s 2>&1 | tee -a /tmp/build.log
         echo "status=success" >> $GITHUB_OUTPUT

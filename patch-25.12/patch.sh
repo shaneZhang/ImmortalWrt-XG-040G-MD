@@ -169,6 +169,18 @@ if [ -f "$EROFS_MK" ] && ! grep -Fq '$(HOST_BUILD_DIR)/m4' "$EROFS_MK"; then
     exit 1
 fi
 
+# CI 上出现过 lzma 的 .built 戳记已生成、但 lzma_alone 二进制缺失的情况，
+# 导致 Host/Install 直接失败。安装前补一次存在性检查并现场重编。
+LZMA_MK="$PROJECT_ROOT/tools/lzma/Makefile"
+LZMA_INSTALL_FIX="$SCRIPT_DIR/patches/openwrt/011-tools-lzma-rebuild-on-install.patch"
+if [ -f "$LZMA_MK" ] && ! grep -Fq 'lzma_alone ] ||' "$LZMA_MK"; then
+    patch --batch --forward -p1 -d "$PROJECT_ROOT" < "$LZMA_INSTALL_FIX"
+fi
+if [ -f "$LZMA_MK" ] && ! grep -Fq 'lzma_alone ] ||' "$LZMA_MK"; then
+    echo "错误：lzma 安装前重编补丁未生效。" >&2
+    exit 1
+fi
+
 GOLANG_PACKAGE_MK="$PROJECT_ROOT/feeds/packages/lang/golang/golang-package.mk"
 GOLANG_BUILD_FIX="$SCRIPT_DIR/patches/openwrt/004-golang-disable-vcs-stamping.patch"
 if [ ! -f "$GOLANG_PACKAGE_MK" ]; then
