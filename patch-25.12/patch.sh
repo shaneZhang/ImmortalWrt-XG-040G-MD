@@ -117,7 +117,7 @@ ELFUTILS_SOURCE_PATCH="$PROJECT_ROOT/tools/elfutils/patches/999-require-autoconf
 if [ -f "$ELFUTILS_MAKEFILE" ] && \
    grep -Fqx 'PKG_VERSION:=0.192' "$ELFUTILS_MAKEFILE"; then
     if [ ! -e "$ELFUTILS_SOURCE_PATCH" ]; then
-        cp -a "$ELFUTILS_BUILD_FIX" "$ELFUTILS_SOURCE_PATCH"
+        cp "$ELFUTILS_BUILD_FIX" "$ELFUTILS_SOURCE_PATCH"
     fi
     if ! cmp -s "$ELFUTILS_BUILD_FIX" "$ELFUTILS_SOURCE_PATCH"; then
         echo "错误：elfutils 0.192 Autoconf 兼容补丁未生效。" >&2
@@ -212,65 +212,65 @@ fi
 rm -f "$PROJECT_ROOT/target/linux/airoha/patches-6.12/910-02-v7.0-net-airoha-npu-Add-the-capability-to-read-firmware-n.patch"
 
 # 2. 复制所有修改/新增文件
-cp -a "$SCRIPT_DIR/feeds.conf.default" "$PROJECT_ROOT/feeds.conf.default"
+cp "$SCRIPT_DIR/feeds.conf.default" "$PROJECT_ROOT/feeds.conf.default"
 mkdir -p "$PROJECT_ROOT/package/boot/uboot-tools/uboot-envtools/files"
-cp -a "$SCRIPT_DIR/package/boot/uboot-tools/uboot-envtools/files/mediatek_filogic" "$PROJECT_ROOT/package/boot/uboot-tools/uboot-envtools/files/mediatek_filogic"
+cp "$SCRIPT_DIR/package/boot/uboot-tools/uboot-envtools/files/mediatek_filogic" "$PROJECT_ROOT/package/boot/uboot-tools/uboot-envtools/files/mediatek_filogic"
 mkdir -p "$PROJECT_ROOT/package/kernel/linux/files"
-cp -a "$SCRIPT_DIR/package/kernel/linux/files/sysctl-nf-conntrack.conf" "$PROJECT_ROOT/package/kernel/linux/files/sysctl-nf-conntrack.conf"
+cp "$SCRIPT_DIR/package/kernel/linux/files/sysctl-nf-conntrack.conf" "$PROJECT_ROOT/package/kernel/linux/files/sysctl-nf-conntrack.conf"
 mkdir -p "$PROJECT_ROOT/package/kernel/linux/modules"
-cp -a "$SCRIPT_DIR/package/kernel/linux/modules/netdevices.mk" "$PROJECT_ROOT/package/kernel/linux/modules/netdevices.mk"
+cp "$SCRIPT_DIR/package/kernel/linux/modules/netdevices.mk" "$PROJECT_ROOT/package/kernel/linux/modules/netdevices.mk"
 mkdir -p "$PROJECT_ROOT/package/base-files/files/etc/uci-defaults"
-cp -a "$SCRIPT_DIR/package/base-files/files/etc/uci-defaults/99-tailscale-safe-defaults" "$PROJECT_ROOT/package/base-files/files/etc/uci-defaults/99-tailscale-safe-defaults"
+cp "$SCRIPT_DIR/package/base-files/files/etc/uci-defaults/99-tailscale-safe-defaults" "$PROJECT_ROOT/package/base-files/files/etc/uci-defaults/99-tailscale-safe-defaults"
 mkdir -p "$PROJECT_ROOT/package/base-files/files/etc/init.d"
-cp -a "$SCRIPT_DIR/package/base-files/files/etc/init.d/tailscale-safe-guard" "$PROJECT_ROOT/package/base-files/files/etc/init.d/tailscale-safe-guard"
+cp "$SCRIPT_DIR/package/base-files/files/etc/init.d/tailscale-safe-guard" "$PROJECT_ROOT/package/base-files/files/etc/init.d/tailscale-safe-guard"
 mkdir -p "$PROJECT_ROOT/target/linux/airoha/an7581/base-files/etc/board.d"
-cp -a "$SCRIPT_DIR/target/linux/airoha/an7581/base-files/etc/board.d/02_network" "$PROJECT_ROOT/target/linux/airoha/an7581/base-files/etc/board.d/02_network"
+cp "$SCRIPT_DIR/target/linux/airoha/an7581/base-files/etc/board.d/02_network" "$PROJECT_ROOT/target/linux/airoha/an7581/base-files/etc/board.d/02_network"
 mkdir -p "$PROJECT_ROOT/target/linux/airoha/an7581"
-cp -a "$SCRIPT_DIR/target/linux/airoha/an7581/config-6.12" "$PROJECT_ROOT/target/linux/airoha/an7581/config-6.12"
+cp "$SCRIPT_DIR/target/linux/airoha/an7581/config-6.12" "$PROJECT_ROOT/target/linux/airoha/an7581/config-6.12"
 mkdir -p "$PROJECT_ROOT/target/linux/airoha/an7581"
-cp -a "$SCRIPT_DIR/target/linux/airoha/an7581/target.mk" "$PROJECT_ROOT/target/linux/airoha/an7581/target.mk"
+cp "$SCRIPT_DIR/target/linux/airoha/an7581/target.mk" "$PROJECT_ROOT/target/linux/airoha/an7581/target.mk"
 mkdir -p "$PROJECT_ROOT/target/linux/airoha/dts"
-cp -a "$SCRIPT_DIR/target/linux/airoha/dts/an7581.dtsi" "$PROJECT_ROOT/target/linux/airoha/dts/an7581.dtsi"
-cp -a "$SCRIPT_DIR/target/linux/airoha/dts/an7581-npu-mt7996.dtsi" "$PROJECT_ROOT/target/linux/airoha/dts/an7581-npu-mt7996.dtsi"
+cp "$SCRIPT_DIR/target/linux/airoha/dts/an7581.dtsi" "$PROJECT_ROOT/target/linux/airoha/dts/an7581.dtsi"
+cp "$SCRIPT_DIR/target/linux/airoha/dts/an7581-npu-mt7996.dtsi" "$PROJECT_ROOT/target/linux/airoha/dts/an7581-npu-mt7996.dtsi"
 mkdir -p "$PROJECT_ROOT/target/linux/airoha/image"
-cp -a "$SCRIPT_DIR/target/linux/airoha/image/an7581.mk" "$PROJECT_ROOT/target/linux/airoha/image/an7581.mk"
+cp "$SCRIPT_DIR/target/linux/airoha/image/an7581.mk" "$PROJECT_ROOT/target/linux/airoha/image/an7581.mk"
 mkdir -p "$PROJECT_ROOT/target/linux/airoha/patches-6.12"
-cp -a "$SCRIPT_DIR/target/linux/airoha/patches-6.12/039-v6.14-cpufreq-airoha-Add-EN7581-CPUFreq-SMCCC-driver.patch" "$PROJECT_ROOT/target/linux/airoha/patches-6.12/039-v6.14-cpufreq-airoha-Add-EN7581-CPUFreq-SMCCC-driver.patch"
+cp "$SCRIPT_DIR/target/linux/airoha/patches-6.12/039-v6.14-cpufreq-airoha-Add-EN7581-CPUFreq-SMCCC-driver.patch" "$PROJECT_ROOT/target/linux/airoha/patches-6.12/039-v6.14-cpufreq-airoha-Add-EN7581-CPUFreq-SMCCC-driver.patch"
 mkdir -p "$PROJECT_ROOT/target/linux/airoha/patches-6.12"
-cp -a "$SCRIPT_DIR/target/linux/airoha/patches-6.12/040-v6.14-pmdomain-airoha-Add-Airoha-CPU-PM-Domain-support.patch" "$PROJECT_ROOT/target/linux/airoha/patches-6.12/040-v6.14-pmdomain-airoha-Add-Airoha-CPU-PM-Domain-support.patch"
+cp "$SCRIPT_DIR/target/linux/airoha/patches-6.12/040-v6.14-pmdomain-airoha-Add-Airoha-CPU-PM-Domain-support.patch" "$PROJECT_ROOT/target/linux/airoha/patches-6.12/040-v6.14-pmdomain-airoha-Add-Airoha-CPU-PM-Domain-support.patch"
 mkdir -p "$PROJECT_ROOT/target/linux/generic/hack-6.12"
-cp -a "$SCRIPT_DIR/target/linux/generic/hack-6.12/400-mtd-spinand-Support-fmsh.patch" "$PROJECT_ROOT/target/linux/generic/hack-6.12/400-mtd-spinand-Support-fmsh.patch"
+cp "$SCRIPT_DIR/target/linux/generic/hack-6.12/400-mtd-spinand-Support-fmsh.patch" "$PROJECT_ROOT/target/linux/generic/hack-6.12/400-mtd-spinand-Support-fmsh.patch"
 mkdir -p "$PROJECT_ROOT/target/linux/generic/pending-6.12"
-cp -a "$SCRIPT_DIR/target/linux/generic/pending-6.12/487-mtd-spinand-Add-support-for-Etron-EM73D044VCx.patch" "$PROJECT_ROOT/target/linux/generic/pending-6.12/487-mtd-spinand-Add-support-for-Etron-EM73D044VCx.patch"
+cp "$SCRIPT_DIR/target/linux/generic/pending-6.12/487-mtd-spinand-Add-support-for-Etron-EM73D044VCx.patch" "$PROJECT_ROOT/target/linux/generic/pending-6.12/487-mtd-spinand-Add-support-for-Etron-EM73D044VCx.patch"
 mkdir -p "$PROJECT_ROOT/package/base-files/files/etc/uci-defaults"
-cp -a "$SCRIPT_DIR/package/base-files/files/etc/uci-defaults/99_fix-airoha-mac" "$PROJECT_ROOT/package/base-files/files/etc/uci-defaults/99_fix-airoha-mac"
+cp "$SCRIPT_DIR/package/base-files/files/etc/uci-defaults/99_fix-airoha-mac" "$PROJECT_ROOT/package/base-files/files/etc/uci-defaults/99_fix-airoha-mac"
 mkdir -p "$PROJECT_ROOT/package"
 mkdir -p "$PROJECT_ROOT/package/luci-app-airoha-npu"
-cp -a "$SCRIPT_DIR/package/luci-app-airoha-npu/." "$PROJECT_ROOT/package/luci-app-airoha-npu/"
+cp -r "$SCRIPT_DIR/package/luci-app-airoha-npu/." "$PROJECT_ROOT/package/luci-app-airoha-npu/"
 mkdir -p "$PROJECT_ROOT/target/linux/airoha/dts"
-cp -a "$SCRIPT_DIR/target/linux/airoha/dts/an7581-bell_xg-040g-md.dts" "$PROJECT_ROOT/target/linux/airoha/dts/an7581-bell_xg-040g-md.dts"
+cp "$SCRIPT_DIR/target/linux/airoha/dts/an7581-bell_xg-040g-md.dts" "$PROJECT_ROOT/target/linux/airoha/dts/an7581-bell_xg-040g-md.dts"
 mkdir -p "$PROJECT_ROOT/target/linux/airoha/patches-6.12"
-cp -a "$SCRIPT_DIR/target/linux/airoha/patches-6.12/117-03-airoha_npu_eagle_add_ser.patch" "$PROJECT_ROOT/target/linux/airoha/patches-6.12/117-03-airoha_npu_eagle_add_ser.patch"
+cp "$SCRIPT_DIR/target/linux/airoha/patches-6.12/117-03-airoha_npu_eagle_add_ser.patch" "$PROJECT_ROOT/target/linux/airoha/patches-6.12/117-03-airoha_npu_eagle_add_ser.patch"
 mkdir -p "$PROJECT_ROOT/target/linux/airoha/patches-6.12"
-cp -a "$SCRIPT_DIR/target/linux/airoha/patches-6.12/620-net-pcs-airoha-fix-USXGMII-rate-adaptation-on-speed.patch" "$PROJECT_ROOT/target/linux/airoha/patches-6.12/620-net-pcs-airoha-fix-USXGMII-rate-adaptation-on-speed.patch"
+cp "$SCRIPT_DIR/target/linux/airoha/patches-6.12/620-net-pcs-airoha-fix-USXGMII-rate-adaptation-on-speed.patch" "$PROJECT_ROOT/target/linux/airoha/patches-6.12/620-net-pcs-airoha-fix-USXGMII-rate-adaptation-on-speed.patch"
 mkdir -p "$PROJECT_ROOT/target/linux/airoha/patches-6.12"
-cp -a "$SCRIPT_DIR/target/linux/airoha/patches-6.12/621-net-pcs-airoha-AN7581-add-global-digital-reset-for.patch" "$PROJECT_ROOT/target/linux/airoha/patches-6.12/621-net-pcs-airoha-AN7581-add-global-digital-reset-for.patch"
+cp "$SCRIPT_DIR/target/linux/airoha/patches-6.12/621-net-pcs-airoha-AN7581-add-global-digital-reset-for.patch" "$PROJECT_ROOT/target/linux/airoha/patches-6.12/621-net-pcs-airoha-AN7581-add-global-digital-reset-for.patch"
 mkdir -p "$PROJECT_ROOT/target/linux/airoha/patches-6.12"
-cp -a "$SCRIPT_DIR/target/linux/airoha/patches-6.12/910-02-usb-pcie.patch" "$PROJECT_ROOT/target/linux/airoha/patches-6.12/910-02-usb-pcie.patch"
+cp "$SCRIPT_DIR/target/linux/airoha/patches-6.12/910-02-usb-pcie.patch" "$PROJECT_ROOT/target/linux/airoha/patches-6.12/910-02-usb-pcie.patch"
 mkdir -p "$PROJECT_ROOT/target/linux/airoha/patches-6.12"
-cp -a "$SCRIPT_DIR/target/linux/airoha/patches-6.12/999-dsa-01-add-mt7531-netlink-support.patch" "$PROJECT_ROOT/target/linux/airoha/patches-6.12/999-dsa-01-add-mt7531-netlink-support.patch"
+cp "$SCRIPT_DIR/target/linux/airoha/patches-6.12/999-dsa-01-add-mt7531-netlink-support.patch" "$PROJECT_ROOT/target/linux/airoha/patches-6.12/999-dsa-01-add-mt7531-netlink-support.patch"
 mkdir -p "$PROJECT_ROOT/target/linux/generic/backport-6.12"
-cp -a "$SCRIPT_DIR/target/linux/generic/backport-6.12/430-v6.14-mtd-spinand-Introduce-a-way-to-avoid-raw-access.patch" "$PROJECT_ROOT/target/linux/generic/backport-6.12/430-v6.14-mtd-spinand-Introduce-a-way-to-avoid-raw-access.patch"
+cp "$SCRIPT_DIR/target/linux/generic/backport-6.12/430-v6.14-mtd-spinand-Introduce-a-way-to-avoid-raw-access.patch" "$PROJECT_ROOT/target/linux/generic/backport-6.12/430-v6.14-mtd-spinand-Introduce-a-way-to-avoid-raw-access.patch"
 mkdir -p "$PROJECT_ROOT/target/linux/generic/backport-6.12"
-cp -a "$SCRIPT_DIR/target/linux/generic/backport-6.12/431-v6.14-mtd-spinand-Add-support-for-SkyHigh-S35ML-3-family.patch" "$PROJECT_ROOT/target/linux/generic/backport-6.12/431-v6.14-mtd-spinand-Add-support-for-SkyHigh-S35ML-3-family.patch"
+cp "$SCRIPT_DIR/target/linux/generic/backport-6.12/431-v6.14-mtd-spinand-Add-support-for-SkyHigh-S35ML-3-family.patch" "$PROJECT_ROOT/target/linux/generic/backport-6.12/431-v6.14-mtd-spinand-Add-support-for-SkyHigh-S35ML-3-family.patch"
 mkdir -p "$PROJECT_ROOT/target/linux/generic/pending-6.12"
-cp -a "$SCRIPT_DIR/target/linux/generic/pending-6.12/600-mtd-spinand-add-skyhigh-robust-read-workaround.patch" "$PROJECT_ROOT/target/linux/generic/pending-6.12/600-mtd-spinand-add-skyhigh-robust-read-workaround.patch"
+cp "$SCRIPT_DIR/target/linux/generic/pending-6.12/600-mtd-spinand-add-skyhigh-robust-read-workaround.patch" "$PROJECT_ROOT/target/linux/generic/pending-6.12/600-mtd-spinand-add-skyhigh-robust-read-workaround.patch"
 mkdir -p "$PROJECT_ROOT/target/linux/generic/pending-6.12"
-cp -a "$SCRIPT_DIR/target/linux/generic/pending-6.12/675-01-net-export-__dev_fill_forward_path-and-br_fdb_find_rcu.patch" "$PROJECT_ROOT/target/linux/generic/pending-6.12/675-01-net-export-__dev_fill_forward_path-and-br_fdb_find_rcu.patch"
+cp "$SCRIPT_DIR/target/linux/generic/pending-6.12/675-01-net-export-__dev_fill_forward_path-and-br_fdb_find_rcu.patch" "$PROJECT_ROOT/target/linux/generic/pending-6.12/675-01-net-export-__dev_fill_forward_path-and-br_fdb_find_rcu.patch"
 mkdir -p "$PROJECT_ROOT/target/linux/generic/pending-6.12"
-cp -a "$SCRIPT_DIR/target/linux/generic/pending-6.12/675-02-nft_flow_offload-add-bridging-support.patch" "$PROJECT_ROOT/target/linux/generic/pending-6.12/675-02-nft_flow_offload-add-bridging-support.patch"
+cp "$SCRIPT_DIR/target/linux/generic/pending-6.12/675-02-nft_flow_offload-add-bridging-support.patch" "$PROJECT_ROOT/target/linux/generic/pending-6.12/675-02-nft_flow_offload-add-bridging-support.patch"
 mkdir -p "$PROJECT_ROOT/target/linux/generic/pending-6.12"
-cp -a "$SCRIPT_DIR/target/linux/generic/pending-6.12/675-04-nft_flow_offload-add-vlan-passthrough-support.patch" "$PROJECT_ROOT/target/linux/generic/pending-6.12/675-04-nft_flow_offload-add-vlan-passthrough-support.patch"
+cp "$SCRIPT_DIR/target/linux/generic/pending-6.12/675-04-nft_flow_offload-add-vlan-passthrough-support.patch" "$PROJECT_ROOT/target/linux/generic/pending-6.12/675-04-nft_flow_offload-add-vlan-passthrough-support.patch"
 
 TAILSCALE_RPC="$PROJECT_ROOT/feeds/luci/applications/luci-app-tailscale-community/root/usr/share/rpcd/ucode/tailscale.uc"
 TAILSCALE_PATCH="$SCRIPT_DIR/patches/luci/001-tailscale-safe-settings.patch"
@@ -288,4 +288,15 @@ if ! grep -Fq 'Only nftables firewall mode is supported on this firmware' "$TAIL
 fi
 
 echo "========================================"
+# 关键：OpenWrt 依靠 mtime 判断 target 元数据是否需要重新扫描。
+#   include/scan.mk:  tmp/info/.targetinfo-<board> 依赖 target/linux/<board>/image/*.mk
+#   include/toplevel.mk: [ tmp/.config-target.in -nt tmp/.targetinfo ]
+# CI 的顺序是 feeds update/install（此时已生成扫描戳记）→ patch.sh → make defconfig。
+# 如果这里覆盖文件时保留了旧的 mtime（cp -a），defconfig 会判定"无变化"而跳过重扫，
+# tmp/.targetinfo 中就缺少本仓库新增的设备定义，
+# CONFIG_TARGET_airoha_an7581_DEVICE_bell_xg-040g-md 会被丢弃，
+# 最终回退到默认的 airoha_an7581-evb，产出错误型号的固件。
+# 因此上面所有复制都改用不保留时间戳的 cp，这里再强制刷新一次 airoha target。
+find "$PROJECT_ROOT/target/linux/airoha" -type f -exec touch {} + 2>/dev/null || true
+
 echo "✅ 补丁部署完成！请重新编译源码。"
