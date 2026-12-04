@@ -135,14 +135,15 @@ Signed-off-by: Ryan Chen <rchen14b@gmail.com>
  			if (is_zero_ether_addr(info->h_source))
  				memcpy(info->h_source, path->dev->dev_addr, ETH_ALEN);
 
-@@ -150,10 +214,8 @@
+@@ -150,11 +214,8 @@
  				info->num_encaps++;
  				break;
  			case DEV_PATH_BR_VLAN_UNTAG:
--				if (WARN_ON_ONCE(info->num_encaps-- == 0)) {
+-				if (info->num_encaps == 0) {
 -					info->indev = NULL;
 -					break;
 -				}
+-				info->num_encaps--;
 +				if (info->num_encaps > 0)
 +					info->num_encaps--;
  				break;
