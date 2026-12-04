@@ -18,7 +18,14 @@ env:
   REPO_COMMIT: ${{ vars.IMMORTALWRT_COMMIT || '7e9c221aed5a738a24d2665dc80184a84c9ec595' }}
   # 固定初始化脚本版本，避免外部脚本改动导致环境漂移。
   INIT_SCRIPT_URL: https://raw.githubusercontent.com/immortalwrt/build-scripts/018f3eaaf0fa54cc8730baa77646e46565b6e3c9/init_build_environment.sh
-  PATCH_DIR: patch-25.12
+  # 绝对不能命名为 PATCH_DIR / FILES_DIR / HOST_PATCH_DIR。
+  # GitHub Actions 的 env 会被导出为真实环境变量，而 OpenWrt 的
+  # include/quilt.mk 里是 `PATCH_DIR?=$(CURDIR)/patches`，
+  # `?=` 对已存在的环境变量不会覆盖，于是所有 host 工具与 package 的
+  # patches/ 目录都会被指向这个不存在的路径，补丁被静默跳过。
+  # 这曾导致 tools/lzma 找不到 lzma_alone、elfutils 找不到 libgnu.a、
+  # erofs-utils 缺少 m4 等一系列"怪问题"。
+  DEVICE_PATCH_DIR: patch-25.12
   DEVICE_TARGET: airoha
   DEVICE_SUBTARGET: an7581
   CONFIG_FILE: config/xg-040g-md.config
@@ -107,7 +114,7 @@ jobs:
 
     - name: Prepare Feeds(准备feeds)
       run: |
-        cp "$GITHUB_WORKSPACE/$PATCH_DIR/feeds.conf.default" "$OPENWRT_PATH/feeds.conf.default"
+        cp "$GITHUB_WORKSPACE/$DEVICE_PATCH_DIR/feeds.conf.default" "$OPENWRT_PATH/feeds.conf.default"
 
     - name: Install Feeds(安装feeds)
       run: |
@@ -117,8 +124,8 @@ jobs:
 
     - name: Apply Device Patches(应用设备补丁)
       run: |
-        chmod +x "$GITHUB_WORKSPACE/$PATCH_DIR/patch.sh"
-        "$GITHUB_WORKSPACE/$PATCH_DIR/patch.sh" "$OPENWRT_PATH"
+        chmod +x "$GITHUB_WORKSPACE/$DEVICE_PATCH_DIR/patch.sh"
+        "$GITHUB_WORKSPACE/$DEVICE_PATCH_DIR/patch.sh" "$OPENWRT_PATH"
 
     - name: Load Custom Configuration(加载自定义配置)
       run: |
@@ -130,6 +137,9 @@ jobs:
     - name: Download DL Package(下载DL软件包)
       run: |
         cd $OPENWRT_PATH
+        # 保险：OpenWrt 的 quilt.mk 用 `PATCH_DIR?=` / `FILES_DIR?=`，环境变量会
+        # 覆盖默认值并静默跳过所有源码补丁。任何同名环境变量都必须在 make 之前清掉。
+        unset PATCH_DIR HOST_PATCH_DIR FILES_DIR
         # 仅预取缓存：源站偶尔会挂住不返回，必须加硬超时，失败也不中断构建。
         timeout 600 make download -j8 2>&1 | tee /tmp/build.log \
           || echo "::warning::下载预取超时或失败，编译阶段将按需下载"
@@ -140,6 +150,7 @@ jobs:
       id: compile
       run: |
         cd $OPENWRT_PATH
+        unset PATCH_DIR HOST_PATCH_DIR FILES_DIR
         echo -e "$(nproc) thread compile"
         # ccache 默认落在 $HOME，可能位于空间很小的根分区；固定到构建盘。
         mkdir -p $OPENWRT_PATH/.ccache

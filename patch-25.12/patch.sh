@@ -17,6 +17,19 @@ if ! grep -Fqx 'KERNEL_PATCHVER:=6.12' "$PROJECT_ROOT/target/linux/airoha/Makefi
     exit 3
 fi
 
+# 关键防呆：OpenWrt 的 include/quilt.mk 使用 `PATCH_DIR?=$(CURDIR)/patches`，
+# `?=` 对已存在的环境变量不会覆盖。CI 若把 PATCH_DIR 导出为环境变量，
+# 所有 host 工具与 package 的 patches/ 目录都会指向不存在的路径，
+# 补丁被静默跳过，表现为 tools/lzma 找不到 lzma_alone、elfutils 找不到
+# libgnu.a、erofs-utils 缺少 m4 目录等毫无关联的怪问题。
+if [ -n "${PATCH_DIR:-}" ] || [ -n "${HOST_PATCH_DIR:-}" ] || [ -n "${FILES_DIR:-}" ]; then
+    echo "错误：检测到会污染 OpenWrt 构建的环境变量：" >&2
+    echo "  PATCH_DIR=${PATCH_DIR:-<未设置>} HOST_PATCH_DIR=${HOST_PATCH_DIR:-<未设置>} FILES_DIR=${FILES_DIR:-<未设置>}" >&2
+    echo "它们会覆盖 quilt.mk 的默认值，导致所有源码补丁被静默跳过。" >&2
+    echo "请重命名 CI 工作流中的同名 env（现已改用 DEVICE_PATCH_DIR）。" >&2
+    exit 4
+fi
+
 echo "正在部署补丁到源码目录：$PROJECT_ROOT"
 echo "========================================"
 
