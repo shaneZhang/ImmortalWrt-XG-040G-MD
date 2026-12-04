@@ -136,13 +136,15 @@ jobs:
     - name: Report Build Errors(上报编译错误)
       if: failure()
       run: |
-        # 编译失败时把关键错误行输出为注解，便于在无日志下载权限时定位问题
+        # 编译失败时把错误前后文分块输出为注解，便于在无日志下载权限时定位问题
         if [ -f /tmp/build.log ]; then
-          matches="$(grep -aE 'Error [0-9]+|error:|ERROR:|fatal error|No rule to make|undefined reference' /tmp/build.log | tail -10)"
-          [ -n "$matches" ] || matches="$(tail -10 /tmp/build.log)"
-          while IFS= read -r line; do
-            echo "::error::${line:0:900}"
-          done <<< "$matches"
+          ctx="$(grep -a -B25 -A10 'collect2: error' /tmp/build.log | head -80)"
+          [ -n "$ctx" ] || ctx="$(grep -a -B20 -A10 -E 'error:|Error [0-9]+' /tmp/build.log | tail -80)"
+          [ -n "$ctx" ] || ctx="$(tail -60 /tmp/build.log)"
+          flat="$(printf '%s' "$ctx" | tr '\n' '|')"
+          printf '%s' "$flat" | fold -w 800 | head -8 | nl -ba | while IFS= read -r line; do
+            echo "::error::[log] ${line:0:900}"
+          done
         fi
 
     - name: Check Space Usage(检查空间使用情况)
