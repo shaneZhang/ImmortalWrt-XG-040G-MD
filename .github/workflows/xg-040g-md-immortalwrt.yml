@@ -113,12 +113,9 @@ jobs:
     - name: Download DL Package(下载DL软件包)
       run: |
         cd $OPENWRT_PATH
-        # 并发下载在 GitHub Runner 上偶发被限流/超时，失败后降级单线程重试，
-        # 避免整轮构建因为下载阶段直接中断。
-        make download -j8 || {
-          echo "::warning::并行下载失败，降级为单线程重试"
-          make download -j1
-        }
+        # 这一步只是预取缓存，GitHub Runner 上并发下载偶发长时间卡死或限流。
+        # 失败不中断构建，编译阶段会按需重新下载并校验哈希。
+        make download -j8 || echo "::warning::下载预取未全部成功，编译阶段将按需下载"
         find dl -size -1024c -exec ls -l {} \;
         find dl -size -1024c -exec rm -f {} \;
 
