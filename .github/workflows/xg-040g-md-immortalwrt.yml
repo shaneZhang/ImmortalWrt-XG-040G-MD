@@ -113,9 +113,9 @@ jobs:
     - name: Download DL Package(下载DL软件包)
       run: |
         cd $OPENWRT_PATH
-        # 这一步只是预取缓存，GitHub Runner 上并发下载偶发长时间卡死或限流。
-        # 失败不中断构建，编译阶段会按需重新下载并校验哈希。
-        make download -j8 || echo "::warning::下载预取未全部成功，编译阶段将按需下载"
+        # 仅预取缓存：源站偶尔会挂住不返回，必须加硬超时，失败也不中断构建。
+        timeout 600 make download -j8 2>&1 | tee /tmp/build.log \
+          || echo "::warning::下载预取超时或失败，编译阶段将按需下载"
         find dl -size -1024c -exec ls -l {} \;
         find dl -size -1024c -exec rm -f {} \;
 
@@ -133,11 +133,14 @@ jobs:
     - name: Report Build Errors(上报编译错误)
       if: failure()
       run: |
-        # 编译失败时把错误前后文分块输出为注解，便于在无日志下载权限时定位问题
+        # 编译失败时把最后一条错误的前后文分块输出为注解，便于无日志权限时定位
         if [ -f /tmp/build.log ]; then
-          ctx="$(grep -a -B25 -A10 'collect2: error' /tmp/build.log | head -80)"
-          [ -n "$ctx" ] || ctx="$(grep -a -B20 -A10 -E 'error:|Error [0-9]+' /tmp/build.log | tail -80)"
-          [ -n "$ctx" ] || ctx="$(tail -60 /tmp/build.log)"
+          errline="$(grep -anE 'collect2: error|undefined reference|error:|Error [0-9]+' /tmp/build.log | tail -1 | cut -d: -f1)"
+          if [ -n "$errline" ]; then
+            ctx="$(sed -n "$((errline>25?errline-25:1)),$((errline+5))p" /tmp/build.log)"
+          else
+            ctx="$(tail -40 /tmp/build.log)"
+          fi
           flat="$(printf '%s' "$ctx" | tr '\n' '|')"
           printf '%s' "$flat" | fold -w 800 | head -8 | nl -ba | while IFS= read -r line; do
             echo "::error::[log] ${line:0:900}"
