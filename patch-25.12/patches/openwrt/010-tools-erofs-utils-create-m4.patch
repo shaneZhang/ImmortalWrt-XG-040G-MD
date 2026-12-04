@@ -1,0 +1,14 @@
+--- a/tools/erofs-utils/Makefile
++++ b/tools/erofs-utils/Makefile
+@@ -27,6 +27,11 @@ HOST_CONFIGURE_ARGS=\
+ 	--disable-fuse \
+ 	--with-uuid
+ 
++define Host/Prepare
++	$(call Host/Prepare/Default)
++	mkdir -p $(HOST_BUILD_DIR)/m4
++endef
++
+ define Host/Install
+ 	$(INSTALL_BIN) $(HOST_BUILD_DIR)/mkfs/mkfs.erofs $(STAGING_DIR_HOST)/bin/
+ 	$(INSTALL_BIN) $(HOST_BUILD_DIR)/fsck/fsck.erofs $(STAGING_DIR_HOST)/bin/

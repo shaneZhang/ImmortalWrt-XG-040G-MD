@@ -157,6 +157,18 @@ if [ -f "$TOOLS_MK" ] && grep -Fqx 'tools-y += elfutils' "$TOOLS_MK"; then
     exit 1
 fi
 
+# erofs-utils 1.8.10 的源码包不带 m4 目录，而 configure.ac 声明了
+# AC_CONFIG_MACRO_DIR([m4])，autoreconf 的 aclocal -I m4 会直接失败。
+EROFS_MK="$PROJECT_ROOT/tools/erofs-utils/Makefile"
+EROFS_M4_FIX="$SCRIPT_DIR/patches/openwrt/010-tools-erofs-utils-create-m4.patch"
+if [ -f "$EROFS_MK" ] && ! grep -Fq '$(HOST_BUILD_DIR)/m4' "$EROFS_MK"; then
+    patch --batch --forward -p1 -d "$PROJECT_ROOT" < "$EROFS_M4_FIX"
+fi
+if [ -f "$EROFS_MK" ] && ! grep -Fq '$(HOST_BUILD_DIR)/m4' "$EROFS_MK"; then
+    echo "错误：erofs-utils 创建 m4 目录的补丁未生效。" >&2
+    exit 1
+fi
+
 GOLANG_PACKAGE_MK="$PROJECT_ROOT/feeds/packages/lang/golang/golang-package.mk"
 GOLANG_BUILD_FIX="$SCRIPT_DIR/patches/openwrt/004-golang-disable-vcs-stamping.patch"
 if [ ! -f "$GOLANG_PACKAGE_MK" ]; then
