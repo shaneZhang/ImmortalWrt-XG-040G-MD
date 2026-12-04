@@ -145,6 +145,18 @@ if [ -f "$ELFUTILS_MAKEFILE" ] && \
     exit 1
 fi
 
+# 本配置未启用 CONFIG_DWARVES，host elfutils 只被 dwarves 依赖，不参与固件构建。
+# 其 0.192 在新环境下会因 libgnu.a 构建缺陷失败，直接从 host 工具列表移除。
+TOOLS_MK="$PROJECT_ROOT/tools/Makefile"
+DROP_HOST_ELFUTILS_FIX="$SCRIPT_DIR/patches/openwrt/009-tools-drop-host-elfutils.patch"
+if [ -f "$TOOLS_MK" ] && grep -Fqx 'tools-y += elfutils' "$TOOLS_MK"; then
+    patch --batch --forward -p1 -d "$PROJECT_ROOT" < "$DROP_HOST_ELFUTILS_FIX"
+fi
+if [ -f "$TOOLS_MK" ] && grep -Fqx 'tools-y += elfutils' "$TOOLS_MK"; then
+    echo "错误：host elfutils 移除补丁未生效。" >&2
+    exit 1
+fi
+
 GOLANG_PACKAGE_MK="$PROJECT_ROOT/feeds/packages/lang/golang/golang-package.mk"
 GOLANG_BUILD_FIX="$SCRIPT_DIR/patches/openwrt/004-golang-disable-vcs-stamping.patch"
 if [ ! -f "$GOLANG_PACKAGE_MK" ]; then

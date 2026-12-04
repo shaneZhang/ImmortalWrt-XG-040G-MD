@@ -1,0 +1,13 @@
+--- a/tools/Makefile
++++ b/tools/Makefile
+@@ -39,7 +39,9 @@ tools-y += cmake
+ tools-y += cpio
+ tools-y += dosfstools
+ tools-y += e2fsprogs
+-tools-y += elfutils
++# 本配置未启用 CONFIG_DWARVES，host elfutils 仅为 dwarves 的前置依赖，
++# 不参与固件构建；其 0.192 版本在新环境下会因 libgnu.a 构建缺陷失败，直接跳过。
++# tools-y += elfutils
+ tools-y += erofs-utils
+ tools-y += expat
+ tools-y += fakeroot
