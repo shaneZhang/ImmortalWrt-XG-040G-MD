@@ -13,6 +13,11 @@ env:
   # Fork 仓库常见缺少 REPO_TOKEN，自动回退到 github.token，避免 403
   BUILD_TOKEN: ${{ secrets.REPO_TOKEN || github.token }}
   REPO_BRANCH: openwrt-25.12
+  # 固定上游提交，避免上游 HEAD 每天变动引入新的编译破坏。
+  # 需要升级时改这里，并先在本地完整编译验证。
+  REPO_COMMIT: ${{ vars.IMMORTALWRT_COMMIT || '7e9c221aed5a738a24d2665dc80184a84c9ec595' }}
+  # 固定初始化脚本版本，避免外部脚本改动导致环境漂移。
+  INIT_SCRIPT_URL: https://raw.githubusercontent.com/immortalwrt/build-scripts/018f3eaaf0fa54cc8730baa77646e46565b6e3c9/init_build_environment.sh
   PATCH_DIR: patch-25.12
   DEVICE_TARGET: airoha
   DEVICE_SUBTARGET: an7581
@@ -47,7 +52,7 @@ jobs:
       env:
         DEBIAN_FRONTEND: noninteractive
       run: |
-        sudo bash -c 'bash <(curl -sL https://build-scripts.immortalwrt.org/init_build_environment.sh)'
+        sudo -E bash -c 'bash <(curl -fsSL "$INIT_SCRIPT_URL")'
         sudo -E apt -yqq install dos2unix
         sudo -E apt -yqq install libfuse-dev
         sudo -E apt -yqq autoremove --purge
@@ -76,9 +81,21 @@ jobs:
           git clone "$REPO_URL" -b "$REPO_BRANCH" openwrt
         fi
         cd openwrt
+        if [ -n "$REPO_COMMIT" ]; then
+          echo "checkout pinned commit: $REPO_COMMIT"
+          git checkout --detach "$REPO_COMMIT"
+        fi
         echo "OPENWRT_PATH=$PWD" >> $GITHUB_ENV
         VERSION_INFO=$(git show -s --date=short --format="作者: %an<br/>时间: %cd<br/>内容: %s<br/>hash: %H")
         echo "VERSION_INFO=$VERSION_INFO" >> $GITHUB_ENV
+
+    - name: Cache DL Package(缓存源码包)
+      uses: actions/cache@v4
+      with:
+        path: ${{ github.workspace }}/openwrt/dl
+        key: dl-${{ hashFiles('config/xg-040g-md.config', 'patch-25.12/feeds.conf.default') }}
+        restore-keys: |
+          dl-
 
     - name: Generate Variables(生成变量)
       run: |
