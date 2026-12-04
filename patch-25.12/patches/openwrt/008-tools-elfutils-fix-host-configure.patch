@@ -1,19 +1,11 @@
 --- a/tools/elfutils/Makefile
 +++ b/tools/elfutils/Makefile
-@@ -124,7 +124,6 @@ Hooks/HostCompile/Pre := Host/Gnulib/Compile $(Hooks/HostCompile/Pre)
+@@ -124,7 +124,7 @@ Hooks/HostCompile/Pre := Host/Gnulib/Compile $(Hooks/HostCompile/Pre)
  
  define Host/Configure
  	$(call Host/Configure/Default)
 -	$(call Host/Uninstall)
++	sed -i 's/^SUBDIRS = config/SUBDIRS = libgnu config/' $(HOST_BUILD_DIR)/Makefile
  endef
  
  define Host/Uninstall
-@@ -132,4 +131,8 @@ define Host/Uninstall
- 	-$(call Host/Compile/Default,maintainer-clean) # Clean bootstrap files from the release
- endef
- 
-+# 强制使用 glibc 自带 argp，避免 configure 选择 gnulib argp 后
-+# 链接 libgnu/.libs/libgnu.a（该库不在 SUBDIRS 中，可能未构建）。
-+HOST_CONFIGURE_VARS += ac_cv_search_argp_parse=yes
-+
- $(eval $(call HostBuild))

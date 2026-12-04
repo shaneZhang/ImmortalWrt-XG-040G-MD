@@ -113,10 +113,12 @@ if [ -f "$ELFUTILS_MAKEFILE" ] && \
 fi
 
 # 上游 Host/Configure 在 configure 之后调用 Host/Uninstall，而 Host/Uninstall 会
-# 执行 maintainer-clean：删掉刚生成的 Makefile，并清掉 libgnu 里 gnulib 生成的
-# 头文件和静态库。另外 configure 若选择 gnulib argp，链接 elflint 时会引用
-# libgnu/.libs/libgnu.a，而 libgnu 不在 SUBDIRS 中，可能根本没有被构建。
-# 处理：去掉 Host/Configure 里的 Uninstall 调用，并强制使用 glibc 自带 argp。
+# 执行 maintainer-clean，删掉刚生成的 Makefile。
+# 另外 configure 若选择 gnulib 自带 argp，链接 elflint 时会引用
+# libgnu/.libs/libgnu.a；但 libgnu 不在顶层 Makefile 的 SUBDIRS 中，
+# 没有任何规则去构建它，导致 CI 报 cannot find libgnu.a。
+# 处理：去掉 Host/Configure 里的 Uninstall 调用，并在 configure 后把 libgnu
+# 插到 SUBDIRS 最前面，确保先构建出 libgnu.a。
 ELFUTILS_NOUNINSTALL_FIX="$SCRIPT_DIR/patches/openwrt/008-tools-elfutils-fix-host-configure.patch"
 has_elfutils_uninstall_call() {
     [ -f "$ELFUTILS_MAKEFILE" ] || return 1
@@ -127,18 +129,18 @@ has_elfutils_uninstall_call() {
         END { exit(found ? 0 : 1) }
     ' "$ELFUTILS_MAKEFILE"
 }
-has_elfutils_argp_fix() {
+has_elfutils_libgnu_fix() {
     [ -f "$ELFUTILS_MAKEFILE" ] && \
-        grep -Fq 'ac_cv_search_argp_parse=yes' "$ELFUTILS_MAKEFILE"
+        grep -Fq "SUBDIRS = libgnu config" "$ELFUTILS_MAKEFILE"
 }
 if [ -f "$ELFUTILS_MAKEFILE" ] && \
    grep -Fqx 'PKG_VERSION:=0.192' "$ELFUTILS_MAKEFILE" && \
-   { has_elfutils_uninstall_call || ! has_elfutils_argp_fix; }; then
+   { has_elfutils_uninstall_call || ! has_elfutils_libgnu_fix; }; then
     patch --batch --forward -p1 -d "$PROJECT_ROOT" < "$ELFUTILS_NOUNINSTALL_FIX"
 fi
 if [ -f "$ELFUTILS_MAKEFILE" ] && \
    grep -Fqx 'PKG_VERSION:=0.192' "$ELFUTILS_MAKEFILE" && \
-   { has_elfutils_uninstall_call || ! has_elfutils_argp_fix; }; then
+   { has_elfutils_uninstall_call || ! has_elfutils_libgnu_fix; }; then
     echo "错误：elfutils 构建补丁未生效。" >&2
     exit 1
 fi
