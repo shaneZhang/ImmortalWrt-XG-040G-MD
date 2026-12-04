@@ -1,12 +1,10 @@
 --- a/tools/elfutils/Makefile
 +++ b/tools/elfutils/Makefile
-@@ -123,8 +123,9 @@
- Hooks/HostCompile/Pre := Host/Gnulib/Compile $(Hooks/HostCompile/Pre)
+@@ -124,7 +124,6 @@ Hooks/HostCompile/Pre := Host/Gnulib/Compile $(Hooks/HostCompile/Pre)
  
  define Host/Configure
  	$(call Host/Configure/Default)
- 	$(call Host/Uninstall)
-+	$(call Host/Configure/Default)
+-	$(call Host/Uninstall)
  endef
  
  define Host/Uninstall

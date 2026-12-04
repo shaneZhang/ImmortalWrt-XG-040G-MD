@@ -112,29 +112,30 @@ if [ -f "$ELFUTILS_MAKEFILE" ] && \
     fi
 fi
 
-# 上游 Host/Configure 在 configure 之后执行 maintainer-clean，elfutils 0.192
-# 的 maintainer-clean 会删除刚生成的 Makefile，导致后续 make 直接报
-# "No targets specified and no makefile found"。清理后重新 configure 一次。
-ELFUTILS_RECONF_FIX="$SCRIPT_DIR/patches/openwrt/008-tools-elfutils-reconfigure-after-maintainer-clean.patch"
-count_elfutils_configure_calls() {
-    [ -f "$ELFUTILS_MAKEFILE" ] || { echo 0; return; }
+# 上游 Host/Configure 在 configure 之后调用 Host/Uninstall，而 Host/Uninstall 会
+# 执行 maintainer-clean：删掉刚生成的 Makefile，并清掉 libgnu 里 gnulib 生成的
+# 头文件和静态库。gnulib-tool 只在 configure 之前运行一次，不会重建这些文件，
+# 结果要么报 "No targets specified and no makefile found"，要么在链接 elflint 时
+# 找不到 libgnu.a。直接去掉 Host/Configure 里的这段 Uninstall 调用。
+ELFUTILS_NOUNINSTALL_FIX="$SCRIPT_DIR/patches/openwrt/008-tools-elfutils-drop-host-uninstall.patch"
+has_elfutils_uninstall_call() {
+    [ -f "$ELFUTILS_MAKEFILE" ] || return 1
     awk '
         /^define Host\/Configure$/ { inblock=1; next }
         inblock && /^endef$/ { inblock=0 }
-        inblock && /\$\(call Host\/Configure\/Default\)/ { n++ }
-        END { print n+0 }
+        inblock && /\$\(call Host\/Uninstall\)/ { found=1 }
+        END { exit(found ? 0 : 1) }
     ' "$ELFUTILS_MAKEFILE"
 }
-ELFUTILS_CONFIGURE_CALLS="$(count_elfutils_configure_calls)"
 if [ -f "$ELFUTILS_MAKEFILE" ] && \
    grep -Fqx 'PKG_VERSION:=0.192' "$ELFUTILS_MAKEFILE" && \
-   [ "$ELFUTILS_CONFIGURE_CALLS" -eq 1 ]; then
-    patch --batch --forward -p1 -d "$PROJECT_ROOT" < "$ELFUTILS_RECONF_FIX"
+   has_elfutils_uninstall_call; then
+    patch --batch --forward -p1 -d "$PROJECT_ROOT" < "$ELFUTILS_NOUNINSTALL_FIX"
 fi
 if [ -f "$ELFUTILS_MAKEFILE" ] && \
    grep -Fqx 'PKG_VERSION:=0.192' "$ELFUTILS_MAKEFILE" && \
-   [ "$(count_elfutils_configure_calls)" -ne 2 ]; then
-    echo "错误：elfutils maintainer-clean 重配置补丁未生效。" >&2
+   has_elfutils_uninstall_call; then
+    echo "错误：elfutils 去除 Host/Uninstall 的补丁未生效。" >&2
     exit 1
 fi
 
