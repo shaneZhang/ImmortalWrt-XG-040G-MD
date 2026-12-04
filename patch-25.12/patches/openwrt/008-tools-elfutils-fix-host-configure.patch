@@ -5,7 +5,7 @@
  define Host/Configure
  	$(call Host/Configure/Default)
 -	$(call Host/Uninstall)
-+	sed -i 's/^SUBDIRS = config/SUBDIRS = libgnu config/' $(HOST_BUILD_DIR)/Makefile
++	@if [ -f $(HOST_BUILD_DIR)/libgnu/Makefile ]; then $(MAKE) -C $(HOST_BUILD_DIR)/libgnu; fi
  endef
  
  define Host/Uninstall

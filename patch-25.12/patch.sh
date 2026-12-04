@@ -117,8 +117,8 @@ fi
 # 另外 configure 若选择 gnulib 自带 argp，链接 elflint 时会引用
 # libgnu/.libs/libgnu.a；但 libgnu 不在顶层 Makefile 的 SUBDIRS 中，
 # 没有任何规则去构建它，导致 CI 报 cannot find libgnu.a。
-# 处理：去掉 Host/Configure 里的 Uninstall 调用，并在 configure 后把 libgnu
-# 插到 SUBDIRS 最前面，确保先构建出 libgnu.a。
+# 处理：去掉 Host/Configure 里的 Uninstall 调用，并在 configure 之后直接
+# 先编译一次 libgnu，确保 libgnu.a 在链接 elflint 之前已经存在。
 ELFUTILS_NOUNINSTALL_FIX="$SCRIPT_DIR/patches/openwrt/008-tools-elfutils-fix-host-configure.patch"
 has_elfutils_uninstall_call() {
     [ -f "$ELFUTILS_MAKEFILE" ] || return 1
@@ -131,7 +131,7 @@ has_elfutils_uninstall_call() {
 }
 has_elfutils_libgnu_fix() {
     [ -f "$ELFUTILS_MAKEFILE" ] && \
-        grep -Fq "SUBDIRS = libgnu config" "$ELFUTILS_MAKEFILE"
+        grep -Fq '$(MAKE) -C $(HOST_BUILD_DIR)/libgnu' "$ELFUTILS_MAKEFILE"
 }
 if [ -f "$ELFUTILS_MAKEFILE" ] && \
    grep -Fqx 'PKG_VERSION:=0.192' "$ELFUTILS_MAKEFILE" && \
