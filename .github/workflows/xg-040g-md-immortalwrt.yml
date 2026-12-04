@@ -127,10 +127,23 @@ jobs:
       run: |
         cd $OPENWRT_PATH
         echo -e "$(nproc) thread compile"
-        make -j"$(nproc)" || make -j1 V=s
+        set -o pipefail
+        make -j"$(nproc)" 2>&1 | tee /tmp/build.log || make -j1 V=s 2>&1 | tee -a /tmp/build.log
         echo "status=success" >> $GITHUB_OUTPUT
         echo "DATE=$(date +"%Y-%m-%d %H:%M:%S")" >> $GITHUB_ENV
         echo "FILE_DATE=$(date +"%Y.%m.%d")" >> $GITHUB_ENV
+
+    - name: Report Build Errors(上报编译错误)
+      if: failure()
+      run: |
+        # 编译失败时把关键错误行输出为注解，便于在无日志下载权限时定位问题
+        if [ -f /tmp/build.log ]; then
+          matches="$(grep -aE 'Error [0-9]+|error:|ERROR:|fatal error|No rule to make|undefined reference' /tmp/build.log | tail -10)"
+          [ -n "$matches" ] || matches="$(tail -10 /tmp/build.log)"
+          while IFS= read -r line; do
+            echo "::error::${line:0:900}"
+          done <<< "$matches"
+        fi
 
     - name: Check Space Usage(检查空间使用情况)
       if: (!cancelled())
