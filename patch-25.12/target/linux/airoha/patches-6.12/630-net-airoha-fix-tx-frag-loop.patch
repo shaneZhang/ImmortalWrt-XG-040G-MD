@@ -1,7 +1,7 @@
 From: ImmortalWrt-XG-040G-MD <local@example.invalid>
-Subject: [PATCH] net: airoha: fix infinite loop in airoha_dev_xmit() frag walk
+Subject: [PATCH] net: airoha: fix TX frag loop termination after patch 154
 
-Upstream openwrt-25.12 patch 154 converts the TX fragment loop from
+openwrt-25.12 patch 154 converts the TX fragment loop from
 
 	for (i = 0; i < nr_frags; i++)
 
@@ -10,9 +10,9 @@ to
 	while (true)
 
 while keeping the "if (i == nr_frags - 1) continue;" early exit.  In a
-while loop that continue never advances i, so the very first transmitted
-skb (nr_frags == 1) spins forever inside ndo_start_xmit(), consuming and
-finally corrupting q->tx_list:
+while loop that continue never advances i, so the first transmitted skb
+(nr_frags == 1) spins forever inside ndo_start_xmit(), draining and then
+corrupting q->tx_list:
 
   list_add corruption. prev->next should be next (...), but was (...)
   __list_add_valid_or_report
@@ -20,38 +20,38 @@ finally corrupting q->tx_list:
   dev_hard_start_xmit
   sch_direct_xmit
 
-Every packet sent afterwards (IPv6 MLD, DHCP, NAPI) floods the console
-and wedges the transmitting CPU.
+Every packet sent afterwards (IPv6 MLD, DHCP, NAPI) flooded the console
+and wedged the transmitting CPUs.
 
-Fix the loop termination and, while here, defer the fragment address
-computation until after the last descriptor has been emitted so the
-out-of-bounds frags[nr_frags] address is never formed (the original
-intent of patch 154).  q->queued += i now counts every descriptor again
-because i reaches nr_frags on break.
+Restore the indexed for loop so the counter always advances, and keep
+patch 154's intent by computing the fragment address only for
+i < nr_frags - 1, so frags[nr_frags] is never formed and the uninitialized
+last element is never read.  q->queued += i stays correct because i
+reaches nr_frags when the loop finishes.
 
 Signed-off-by: ImmortalWrt-XG-040G-MD <local@example.invalid>
 
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -2711,7 +2711,7 @@
+@@ -2709,9 +2709,9 @@
+ 	e->dma_type = AIROHA_DMA_MAP_SINGLE;
+ 	index = e - q->entry;
  
- 	while (true) {
+-	while (true) {
++	for (i = 0; i < nr_frags; i++) {
  		struct airoha_qdma_desc *desc = &q->desc[index];
 -		skb_frag_t *frag = &skb_shinfo(skb)->frags[i];
 +		skb_frag_t *frag;
  		u32 val;
  
  		list_move_tail(&e->list, &tx_list);
-@@ -2734,12 +2734,10 @@
- 		WRITE_ONCE(desc->msg1, cpu_to_le32(msg1));
- 		WRITE_ONCE(desc->msg2, cpu_to_le32(0xffff));
+@@ -2737,9 +2737,7 @@
+ 		if (i == nr_frags - 1)
+ 			continue;
  
--		if (i == nr_frags - 1)
--			continue;
+-		if (++i == nr_frags)
+-			break;
 -
- 		if (++i == nr_frags)
- 			break;
- 
 +		frag = &skb_shinfo(skb)->frags[i];
  		len = skb_frag_size(frag);
  		addr = skb_frag_dma_map(netdev->dev.parent, frag, 0, len,
