@@ -248,6 +248,7 @@ cp "$SCRIPT_DIR/target/linux/generic/pending-6.12/487-mtd-spinand-Add-support-fo
 mkdir -p "$PROJECT_ROOT/package/base-files/files/etc/uci-defaults"
 cp "$SCRIPT_DIR/package/base-files/files/etc/uci-defaults/99_fix-airoha-mac" "$PROJECT_ROOT/package/base-files/files/etc/uci-defaults/99_fix-airoha-mac"
 cp "$SCRIPT_DIR/package/base-files/files/etc/uci-defaults/99-set-luci-lang-zh-cn" "$PROJECT_ROOT/package/base-files/files/etc/uci-defaults/99-set-luci-lang-zh-cn"
+cp "$SCRIPT_DIR/package/base-files/files/etc/uci-defaults/99-set-luci-theme-argon" "$PROJECT_ROOT/package/base-files/files/etc/uci-defaults/99-set-luci-theme-argon"
 mkdir -p "$PROJECT_ROOT/package"
 mkdir -p "$PROJECT_ROOT/package/luci-app-airoha-npu"
 cp -r "$SCRIPT_DIR/package/luci-app-airoha-npu/." "$PROJECT_ROOT/package/luci-app-airoha-npu/"
