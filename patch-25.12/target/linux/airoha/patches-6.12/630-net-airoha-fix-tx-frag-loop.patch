@@ -1,0 +1,58 @@
+From: ImmortalWrt-XG-040G-MD <local@example.invalid>
+Subject: [PATCH] net: airoha: fix infinite loop in airoha_dev_xmit() frag walk
+
+Upstream openwrt-25.12 patch 154 converts the TX fragment loop from
+
+	for (i = 0; i < nr_frags; i++)
+
+to
+
+	while (true)
+
+while keeping the "if (i == nr_frags - 1) continue;" early exit.  In a
+while loop that continue never advances i, so the very first transmitted
+skb (nr_frags == 1) spins forever inside ndo_start_xmit(), consuming and
+finally corrupting q->tx_list:
+
+  list_add corruption. prev->next should be next (...), but was (...)
+  __list_add_valid_or_report
+  airoha_dev_xmit
+  dev_hard_start_xmit
+  sch_direct_xmit
+
+Every packet sent afterwards (IPv6 MLD, DHCP, NAPI) floods the console
+and wedges the transmitting CPU.
+
+Fix the loop termination and, while here, defer the fragment address
+computation until after the last descriptor has been emitted so the
+out-of-bounds frags[nr_frags] address is never formed (the original
+intent of patch 154).  q->queued += i now counts every descriptor again
+because i reaches nr_frags on break.
+
+Signed-off-by: ImmortalWrt-XG-040G-MD <local@example.invalid>
+
+--- a/drivers/net/ethernet/airoha/airoha_eth.c
++++ b/drivers/net/ethernet/airoha/airoha_eth.c
+@@ -2711,7 +2711,7 @@
+ 
+ 	while (true) {
+ 		struct airoha_qdma_desc *desc = &q->desc[index];
+-		skb_frag_t *frag = &skb_shinfo(skb)->frags[i];
++		skb_frag_t *frag;
+ 		u32 val;
+ 
+ 		list_move_tail(&e->list, &tx_list);
+@@ -2734,12 +2734,10 @@
+ 		WRITE_ONCE(desc->msg1, cpu_to_le32(msg1));
+ 		WRITE_ONCE(desc->msg2, cpu_to_le32(0xffff));
+ 
+-		if (i == nr_frags - 1)
+-			continue;
+-
+ 		if (++i == nr_frags)
+ 			break;
+ 
++		frag = &skb_shinfo(skb)->frags[i];
+ 		len = skb_frag_size(frag);
+ 		addr = skb_frag_dma_map(netdev->dev.parent, frag, 0, len,
+ 					DMA_TO_DEVICE);
